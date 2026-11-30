@@ -1,0 +1,6 @@
+               name  cv_roc_auc  cv_recall  threshold  test_accuracy  test_precision  test_recall  test_f1  test_roc_auc
+logistic_regression       0.908      0.828      0.316          0.820           0.730        0.964    0.831         0.958
+      random_forest       0.901      0.774      0.321          0.820           0.730        0.964    0.831         0.952
+  gradient_boosting       0.874      0.783      0.167          0.721           0.622        1.000    0.767         0.946
+
+winner: logistic_regression  saved to /home/runner/work/heart-disease-mlops/heart-disease-mlops/artifacts/model/model.joblib  version 20261130-1723-fc238ab

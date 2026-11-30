@@ -1,0 +1,80 @@
+{
+  "winner": "logistic_regression",
+  "version": "20261130-1723-fc238ab",
+  "models": [
+    {
+      "name": "logistic_regression",
+      "run_id": "f98e66a4c1a24963b47a66744ab9ffd0",
+      "model_uri": "models:/m-8e7a98775c464f769b4ed83b5cb19632",
+      "best_params": {
+        "model__C": 1.0,
+        "model__class_weight": "balanced"
+      },
+      "threshold": 0.31605075762811025,
+      "cv_accuracy": 0.8593537414965986,
+      "cv_precision": 0.8697348418172217,
+      "cv_recall": 0.8280632411067194,
+      "cv_f1": 0.8443684770514037,
+      "cv_roc_auc": 0.9081996103735236,
+      "test_accuracy": 0.819672131147541,
+      "test_precision": 0.7297297297297297,
+      "test_recall": 0.9642857142857143,
+      "test_f1": 0.8307692307692308,
+      "test_roc_auc": 0.9577922077922079,
+      "test_accuracy_at_0.5": 0.8688524590163934,
+      "test_precision_at_0.5": 0.8125,
+      "test_recall_at_0.5": 0.9285714285714286,
+      "test_f1_at_0.5": 0.8666666666666667
+    },
+    {
+      "name": "random_forest",
+      "run_id": "ad1ffe948b18461aae2689cb2d3041fb",
+      "model_uri": "models:/m-dfddd2d980fb449d9b434f6d472b2428",
+      "best_params": {
+        "model__max_depth": 8,
+        "model__min_samples_leaf": 3,
+        "model__n_estimators": 400
+      },
+      "threshold": 0.3211405057179698,
+      "cv_accuracy": 0.8180272108843537,
+      "cv_precision": 0.8246757164404223,
+      "cv_recall": 0.7735177865612648,
+      "cv_f1": 0.793701226309922,
+      "cv_roc_auc": 0.9006396180309224,
+      "test_accuracy": 0.819672131147541,
+      "test_precision": 0.7297297297297297,
+      "test_recall": 0.9642857142857143,
+      "test_f1": 0.8307692307692308,
+      "test_roc_auc": 0.9523809523809524,
+      "test_accuracy_at_0.5": 0.8852459016393442,
+      "test_precision_at_0.5": 0.8387096774193549,
+      "test_recall_at_0.5": 0.9285714285714286,
+      "test_f1_at_0.5": 0.8813559322033898
+    },
+    {
+      "name": "gradient_boosting",
+      "run_id": "885f53d8f96a45d2a9d657a99bf64f2d",
+      "model_uri": "models:/m-0962453ccdf84359997d9f82de7e79e0",
+      "best_params": {
+        "model__learning_rate": 0.05,
+        "model__max_depth": 3,
+        "model__n_estimators": 100
+      },
+      "threshold": 0.16680848001098053,
+      "cv_accuracy": 0.7936224489795919,
+      "cv_precision": 0.7718675044762001,
+      "cv_recall": 0.7833992094861661,
+      "cv_f1": 0.775260143583125,
+      "cv_roc_auc": 0.8737610215871087,
+      "test_accuracy": 0.7213114754098361,
+      "test_precision": 0.6222222222222222,
+      "test_recall": 1.0,
+      "test_f1": 0.7671232876712328,
+      "test_roc_auc": 0.9458874458874459,
+      "test_accuracy_at_0.5": 0.8852459016393442,
+      "test_precision_at_0.5": 0.8387096774193549,
+      "test_recall_at_0.5": 0.9285714285714286,
+      "test_f1_at_0.5": 0.8813559322033898
+    }
+  ]
+}

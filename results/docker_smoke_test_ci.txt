@@ -1,0 +1,18 @@
+# CI job "image" -> step "Smoke test the container" (run 46472089792, commit fc238ab)
+# Commands:
+#   docker run -d --name api -p 8000:8000 heart-api:ci
+#   curl -fs localhost:8000/health
+#   curl -fsS -X POST localhost:8000/predict -H 'content-type: application/json' -d @tests/sample_patient.json
+#   docker logs api
+# Output (container id, container logs, then the two curl answers):
+96db3c3d0e0474b9fea7bb93ef8ff98b9ef4832dd7d43cafceef02190e8829b8
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+{"event": "model_loaded", "version": "20261130-1723-fc238ab"}
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+{"event": "request", "method": "GET", "path": "/health", "status": 200, "ms": 1.39, "client": "172.17.0.1"}
+{"event": "prediction", "prediction": 0, "label": "no heart disease", "probability_of_disease": 0.2001, "confidence": 0.7999, "risk_band": "low", "threshold": 0.3161, "model": "logistic_regression", "model_version": "20261130-1723-fc238ab"}
+{"event": "request", "method": "POST", "path": "/predict", "status": 200, "ms": 18.14, "client": "172.17.0.1"}
+{"status":"ok","model_version":"20261130-1723-fc238ab"}
+{"prediction":0,"label":"no heart disease","probability_of_disease":0.2001,"confidence":0.7999,"risk_band":"low","threshold":0.3161,"model":"logistic_regression","model_version":"20261130-1723-fc238ab"}

@@ -6,7 +6,8 @@ Kubernetes (k3s) with Prometheus + Grafana monitoring.
 
 - **Live API:** `http://<PUBLIC_IP>/docs` (interactive) · `POST http://<PUBLIC_IP>/predict`
 - **Live dashboard:** read-only public link printed by `deploy/setup-vm.sh` (no login needed)
-- **Report:** [`reports/report.md`](reports/report.md)
+- **Report:** [`reports/report.pdf`](reports/report.pdf) (source: [`reports/report.md`](reports/report.md))
+- **Results:** [`results/`](results/) — saved outputs of the CI run: metrics, all MLflow runs, test and container logs
 
 ## Folder layout
 
@@ -22,6 +23,7 @@ src/heart/            all Python code (one package)
   api.py              FastAPI app: /predict /health /metrics
 notebooks/01_eda.ipynb   EDA (writes figures to reports/figures/)
 scripts/send_traffic.py  sends real patients to the API (for the dashboard demo)
+scripts/build_report.py  reports/report.md -> reports/report.pdf (needs Chrome)
 tests/                pytest: data, model, API
 deploy/
   k8s/                Namespace, Deployment, Service, Ingress
@@ -36,7 +38,8 @@ artifacts/            everything training produces    (git-ignored, re-created b
   model/model.joblib  the model the API serves
   mlflow.db, mlruns/  MLflow runs, metrics, plots, models
   plots/, metrics.json
-reports/              report, EDA figures, screenshots (committed)
+reports/              report (.md + .pdf), EDA figures, screenshots (committed)
+results/              saved outputs of a CI run, so numbers can be checked (committed)
 ```
 
 ## Run locally

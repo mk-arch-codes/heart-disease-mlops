@@ -1,9 +1,12 @@
 # Heart Disease Risk Prediction – End-to-End MLOps
 
-**Course:** Machine Learning Operations (AIMLCZG523), Assignment 01
-**Repository:** https://github.com/mk-arch-codes/heart-disease-mlops
-**Live API:** http://&lt;PUBLIC_IP&gt;/docs  <!-- TODO after deploy -->
-**Live dashboard:** http://grafana.&lt;PUBLIC_IP&gt;.sslip.io/public-dashboards/&lt;token&gt;  <!-- TODO after deploy -->
+- **Course:** Machine Learning Operations (AIMLCZG523), Assignment 01
+- **Repository:** https://github.com/mk-arch-codes/heart-disease-mlops
+- **CI run:** https://github.com/mk-arch-codes/heart-disease-mlops/actions/runs/46472089792
+- **Live API:** http://&lt;PUBLIC_IP&gt;/docs *(added after deployment)*
+- **Live dashboard:** http://grafana.&lt;PUBLIC_IP&gt;.sslip.io/public-dashboards/&lt;token&gt; *(added after deployment)*
+
+All results quoted here are saved in the repo's `results/` folder (see Appendix).
 
 ---
 
@@ -50,25 +53,25 @@ All versions are pinned.
 ## 3. Architecture
 
 ```mermaid
-flowchart LR
-  subgraph Dev["Developer laptop"]
-    NB[EDA notebook] --> D[(data/processed/heart.csv)]
-    T[heart.train] --> ML[(MLflow: runs, plots, registry)]
+flowchart TB
+  subgraph Dev["1 · Developer laptop"]
+    direction LR
+    NB[EDA notebook] --> D[(cleaned CSV)] --> T[heart.train] --> ML[(MLflow runs,<br/>plots, registry)]
   end
-  subgraph CI["GitHub Actions"]
-    L[lint] --> UT[pytest] --> TR[train] --> IMG[build + smoke test] --> REG[(ghcr.io image<br/>amd64 + arm64)]
+  subgraph CI["2 · GitHub Actions"]
+    direction LR
+    L[lint] --> UT[pytest] --> TR[train] --> IMG[build +<br/>smoke test] --> REG[(ghcr.io image<br/>amd64 + arm64)]
   end
-  subgraph OCI["Oracle Cloud Always Free VM · k3s"]
-    ING[Traefik Ingress :80] --> SVC[Service heart-api]
-    SVC --> P1[Pod: FastAPI + model]
-    SVC --> P2[Pod: FastAPI + model]
-    PR[Prometheus] -- scrape /metrics 15s --> P1 & P2
+  subgraph OCI["3 · Oracle Cloud VM (k3s)"]
+    direction LR
+    ING[Traefik Ingress :80] --> SVC[Service heart-api] --> P[2 pods:<br/>FastAPI + model]
+    PR[Prometheus] -- "reads /metrics<br/>every 15 s" --> P
     GF[Grafana] --> PR
-    ING --> GF
   end
   Dev -- git push --> CI
-  REG -- image pull --> P1 & P2
-  User((Reviewer)) -- POST /predict --> ING
+  REG -- image pull --> P
+  User((Reviewer)) -- "POST /predict" --> ING
+  User -- "public dashboard" --> GF
 ```
 
 The model file is copied into the image at build time, so each image tag is one exact model. To
@@ -158,6 +161,11 @@ test set is never used for this.
 | Random forest | 0.901 | 0.323 | 0.803 | 0.711 | 0.964 | 0.818 | 0.952 |
 | Gradient boosting | 0.874 | 0.167 | 0.721 | 0.622 | 1.000 | 0.767 | 0.946 |
 
+These numbers come from a run on a Mac, the same run as the MLflow screenshots below. The CI run on
+Linux (`results/train-log.txt`) gives identical numbers for logistic regression and gradient
+boosting. Random forest differs slightly there (test accuracy 0.820 instead of 0.803), because tiny
+floating-point differences between machines change how its trees are built. The winner is the same.
+
 **Choice.** The winner is chosen on cross-validated ROC-AUC, so the test set stays an honest
 check. That choice is logistic regression.
 
@@ -187,14 +195,16 @@ screening tool.
 - **CI:** every CI run uploads the MLflow database and files as a downloadable artifact. Every
   pipeline run therefore leaves a full experiment record.
 
-Screenshots:
+All runs, with their settings and scores, are exported to `results/mlflow_runs.csv` (37 rows: 3
+parent runs + 34 child runs).
 
-- runs table → `screenshots/mlflow_runs.png`
-- comparing parent runs → `screenshots/mlflow_compare.png`
-- one run's plots → `screenshots/mlflow_artifacts.png`
-- registry → `screenshots/mlflow_registry.png`
+![MLflow runs: the three model types, with logistic regression expanded to show its 8 grid settings](screenshots/mlflow_runs.png)
 
-<!-- TODO screenshots -->
+![MLflow comparison of the three model types: chosen settings and scores](screenshots/mlflow_compare.png)
+
+![Plots saved with the winning run](screenshots/mlflow_artifacts.png)
+
+![Model registry: heart-disease-classifier, version 1](screenshots/mlflow_registry.png)
 
 ## 7. Packaging and reproducibility
 
@@ -234,7 +244,20 @@ Screenshots:
 - Runs as a non-root user and has a Docker `HEALTHCHECK`.
 - `.dockerignore` lets in only `src/`, the model and the serve requirements.
 - CI builds it, starts it and calls `/predict` with a sample patient before any push. That is the
-  proof that the container works on its own.
+  proof that the container works on its own. Output from the CI run (`results/docker_smoke_test_ci.txt`):
+
+```text
+{"event": "model_loaded", "version": "20261130-1723-fc238ab"}
+{"event": "request", "path": "/health", "status": 200, "ms": 1.39, ...}
+{"event": "prediction", "prediction": 0, "risk_band": "low", ...}
+{"event": "request", "path": "/predict", "status": 200, "ms": 18.14, ...}
+
+$ curl -X POST localhost:8000/predict -d @tests/sample_patient.json
+{"prediction": 0, "label": "no heart disease",
+ "probability_of_disease": 0.2001, "confidence": 0.7999,
+ "risk_band": "low", "threshold": 0.3161,
+ "model": "logistic_regression", "model_version": "20261130-1723-fc238ab"}
+```
 
 **Tests** (13, pytest):
 
@@ -263,8 +286,10 @@ Screenshots:
   Auto-deploy would mean storing cluster keys in GitHub, which is more risk than this project
   needs.
 
-Screenshots: `screenshots/ci_pipeline.png`, `screenshots/ci_artifacts.png`,
-`screenshots/ci_summary.png`. <!-- TODO -->
+![GitHub Actions run 46472089792: all four jobs passed, with the files each job saved](screenshots/ci_pipeline.png)
+
+The per-test output (`results/pytest_ci.txt`, `results/test-results.xml`) and the training log
+(`results/train-log.txt`) from this run are saved in the repo.
 
 ## 10. Deployment
 
@@ -294,13 +319,8 @@ curl http://<PUBLIC_IP>/health
 curl -X POST http://<PUBLIC_IP>/predict -H 'content-type: application/json' -d @tests/sample_patient.json
 ```
 
-Screenshots:
-
-- `screenshots/k8s_resources.png` (`kubectl get pods,svc,ingress`)
-- `screenshots/api_docs.png`
-- `screenshots/api_predict.png`
-
-<!-- TODO -->
+Screenshots of `kubectl get pods,svc,ingress`, the live `/docs` page and a live `/predict` call:
+*Added after the cloud deployment.*
 
 ## 11. Monitoring and logging
 
@@ -329,7 +349,7 @@ queries. Grafana itself needs a login, so nobody else can browse other cluster d
 not exposed through the Ingress; only Prometheus, inside the cluster, reads it. A sudden change in the risk-band mix is a simple early
 sign that the incoming data has drifted.
 
-Screenshot: `screenshots/grafana_dashboard.png` <!-- TODO -->
+Dashboard screenshot under real traffic: *Added after the cloud deployment.*
 
 ## 12. Limits and next steps
 
@@ -342,3 +362,17 @@ Screenshot: `screenshots/grafana_dashboard.png` <!-- TODO -->
   failure.
 - **No automatic retraining or drift alerts.** The risk-band panel is a manual drift signal. Next
   steps would be Grafana alerts and a scheduled retraining job.
+
+## Appendix: the `results/` folder
+
+These are the saved outputs of CI run 46472089792 (commit `fc238ab`), so the numbers can be checked
+without re-running anything.
+
+| file | what it is |
+|---|---|
+| `metrics.json` | every model's best settings, cut-off, cross-validation and test scores; the winner |
+| `train-log.txt` | the training results table as printed in CI |
+| `mlflow_runs.csv` | all 37 MLflow runs: settings and scores |
+| `plots/` | confusion matrix and ROC curve for each model (test set) |
+| `pytest_ci.txt`, `test-results.xml` | the 13 tests, each passed |
+| `docker_smoke_test_ci.txt` | the container started in CI and answering `/health` and `/predict` |
