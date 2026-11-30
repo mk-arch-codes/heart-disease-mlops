@@ -1,0 +1,30 @@
+# kube-prometheus-stack settings, trimmed for a single small k3s node.
+alertmanager:
+  enabled: false
+# k3s runs these inside one process and does not expose them separately.
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}
+kubeEtcd: {enabled: false}
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    # Pick up ServiceMonitors from every namespace, not only ones labelled for this release.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests: {cpu: 100m, memory: 400Mi}
+
+grafana:
+  # Reviewers can look without logging in; only admin can change things.
+  grafana.ini:
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+  ingress:
+    enabled: true
+    # host is set at install time: --set 'grafana.ingress.hosts[0]=grafana.<ip>.sslip.io'
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard

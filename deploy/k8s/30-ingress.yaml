@@ -1,0 +1,17 @@
+# No host and no ingressClassName: matches any hostname and uses the cluster's
+# default Ingress controller (Traefik on k3s), so http://<public-ip>/predict works.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: heart-api
+  namespace: heart
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: heart-api
+                port: {name: http}

@@ -1,0 +1,5 @@
+*
+!requirements-serve.txt
+!src/
+!artifacts/model/
+**/__pycache__

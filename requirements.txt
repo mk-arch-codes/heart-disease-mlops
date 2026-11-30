@@ -1,0 +1,12 @@
+# Everything: data download, EDA notebook, training, tests, lint.
+-r requirements-serve.txt
+mlflow==3.18.0
+matplotlib==3.11.2
+seaborn==0.13.2
+jupyter==1.1.1
+nbconvert==7.17.2
+ipykernel==7.4.0
+pytest==9.2.0
+httpx==0.29.0
+ruff==0.17.6
+-e .

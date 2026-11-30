@@ -1,0 +1,10 @@
+# Only what the API container needs at runtime.
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+prometheus-fastapi-instrumentator==8.1.0
+prometheus-client==0.26.0
+scikit-learn==1.9.1
+pandas==3.1.1
+numpy==2.5.5
+joblib==1.6.0

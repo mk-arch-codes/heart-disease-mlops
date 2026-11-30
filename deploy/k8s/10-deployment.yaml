@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: heart-api
+  namespace: heart
+  labels: {app: heart-api}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: heart-api}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}  # never drop below 2 serving pods
+  template:
+    metadata:
+      labels: {app: heart-api}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: api
+          # CI pushes :latest and :<commit-sha>. Roll out a specific build with:
+          # kubectl -n heart set image deploy/heart-api api=ghcr.io/mk-arch-codes/heart-disease-mlops:<sha>
+          image: ghcr.io/mk-arch-codes/heart-disease-mlops:latest
+          imagePullPolicy: Always
+          ports:
+            - {name: http, containerPort: 8000}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true

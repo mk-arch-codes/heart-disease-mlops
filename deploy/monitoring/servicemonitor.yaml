@@ -1,0 +1,11 @@
+# Tells Prometheus to read /metrics from every heart-api pod every 15s.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: heart-api
+  namespace: heart
+spec:
+  selector:
+    matchLabels: {app: heart-api}
+  endpoints:
+    - {port: http, path: /metrics, interval: 15s}
