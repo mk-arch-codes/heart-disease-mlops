@@ -15,8 +15,11 @@ if ! sudo iptables -C INPUT -p tcp --dport 80 -j ACCEPT 2>/dev/null; then
 fi
 
 echo "==> Installing k3s"
-command -v k3s >/dev/null || curl -sfL https://get.k3s.io | sh -s - --write-kubeconfig-mode 644
-export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+command -v k3s >/dev/null || curl -sfL https://get.k3s.io | sh -
+# Private copy of the admin login for this user only (the k3s original stays root-only).
+mkdir -p ~/.kube
+sudo install -m 600 -o "$(id -u)" -g "$(id -g)" /etc/rancher/k3s/k3s.yaml ~/.kube/config
+export KUBECONFIG=~/.kube/config
 kubectl wait --for=condition=Ready node --all --timeout=120s
 
 echo "==> Installing helm"
@@ -37,6 +40,17 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
   --wait --timeout 10m
 kubectl apply -f deploy/monitoring/servicemonitor.yaml -f deploy/monitoring/dashboard.yaml
 
+echo "==> Making a read-only public link to the dashboard"
+kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80 >/dev/null 2>&1 &
+PF=$!; trap 'kill $PF 2>/dev/null' EXIT
+G="curl -fsS -u admin:${GRAFANA_PASSWORD} -H content-type:application/json http://localhost:3000"
+for _ in $(seq 1 30); do $G/api/dashboards/uid/heart-api >/dev/null 2>&1 && break; sleep 5; done
+TOKEN=$($G/api/dashboards/uid/heart-api/public-dashboards/ | python3 -c 'import json,sys; print(json.load(sys.stdin).get("accessToken",""))' || true)
+[ -n "$TOKEN" ] || TOKEN=$($G/api/dashboards/uid/heart-api/public-dashboards -X POST \
+  -d '{"isEnabled": true, "share": "public", "timeSelectionEnabled": true}' |
+  python3 -c 'import json,sys; print(json.load(sys.stdin)["accessToken"])')
+
 echo
-echo "API:      http://${PUBLIC_IP}/docs   (POST http://${PUBLIC_IP}/predict)"
-echo "Grafana:  http://${GRAFANA_HOST}   (anonymous view; admin / \$GRAFANA_PASSWORD to edit)"
+echo "API:        http://${PUBLIC_IP}/docs   (POST http://${PUBLIC_IP}/predict)"
+echo "Dashboard:  http://${GRAFANA_HOST}/public-dashboards/${TOKEN}   (read-only, no login)"
+echo "Grafana:    http://${GRAFANA_HOST}   (admin / \$GRAFANA_PASSWORD)"

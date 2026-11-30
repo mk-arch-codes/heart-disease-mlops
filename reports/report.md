@@ -3,7 +3,7 @@
 **Course:** Machine Learning Operations (AIMLCZG523), Assignment 01
 **Repository:** https://github.com/mk-arch-codes/heart-disease-mlops
 **Live API:** http://&lt;PUBLIC_IP&gt;/docs  <!-- TODO after deploy -->
-**Live dashboard:** http://grafana.&lt;PUBLIC_IP&gt;.sslip.io  <!-- TODO after deploy -->
+**Live dashboard:** http://grafana.&lt;PUBLIC_IP&gt;.sslip.io/public-dashboards/&lt;token&gt;  <!-- TODO after deploy -->
 
 ---
 
@@ -305,8 +305,9 @@ Screenshots:
 ## 11. Monitoring and logging
 
 **Logs.** Each request is written as one JSON line with method, path, status, time taken and
-client. Each prediction is written as one JSON line with its input and output. The inputs hold no
-names or IDs, only clinical values. Read them with `kubectl -n heart logs deploy/heart-api`.
+client. Each prediction is written as one JSON line with its outcome (risk band, probability, model
+version). The patient's clinical values are not logged: they are health data, and the metrics already
+cover monitoring. Read the logs with `kubectl -n heart logs deploy/heart-api`.
 
 **Metrics.** Prometheus reads each pod's `/metrics` every 15 seconds, using a `ServiceMonitor`. It
 collects:
@@ -323,7 +324,9 @@ collects:
 - predictions per risk band;
 - pod memory.
 
-Reviewers can view it without logging in. A sudden change in the risk-band mix is a simple early
+Reviewers see it through a read-only public dashboard link. That link runs only this dashboard's own
+queries. Grafana itself needs a login, so nobody else can browse other cluster data. `/metrics` is
+not exposed through the Ingress; only Prometheus, inside the cluster, reads it. A sudden change in the risk-band mix is a simple early
 sign that the incoming data has drifted.
 
 Screenshot: `screenshots/grafana_dashboard.png` <!-- TODO -->

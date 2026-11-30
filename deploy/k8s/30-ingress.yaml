@@ -1,5 +1,6 @@
 # No host and no ingressClassName: matches any hostname and uses the cluster's
 # default Ingress controller (Traefik on k3s), so http://<public-ip>/predict works.
+# Only these paths are public; /metrics is read by Prometheus inside the cluster.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -9,8 +10,26 @@ spec:
   rules:
     - http:
         paths:
-          - path: /
-            pathType: Prefix
+          - path: /predict
+            pathType: Exact
+            backend:
+              service:
+                name: heart-api
+                port: {name: http}
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: heart-api
+                port: {name: http}
+          - path: /docs
+            pathType: Exact
+            backend:
+              service:
+                name: heart-api
+                port: {name: http}
+          - path: /openapi.json
+            pathType: Exact
             backend:
               service:
                 name: heart-api

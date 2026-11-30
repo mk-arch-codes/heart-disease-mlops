@@ -115,5 +115,5 @@ def health() -> dict[str, str]:
 def predict(patient: Patient) -> dict:
     result = predict_one(app.state.bundle, patient.model_dump())
     PREDICTIONS.labels(result["risk_band"], result["model_version"]).inc()
-    log.info(json.dumps({"event": "prediction", "input": patient.model_dump(), **result}))
+    log.info(json.dumps({"event": "prediction", **result}))  # outcome only, no patient values
     return result

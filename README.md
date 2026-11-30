@@ -5,7 +5,7 @@ training with MLflow tracking, a FastAPI service in Docker, CI in GitHub Actions
 Kubernetes (k3s) with Prometheus + Grafana monitoring.
 
 - **Live API:** `http://<PUBLIC_IP>/docs` (interactive) · `POST http://<PUBLIC_IP>/predict`
-- **Live dashboard:** `http://grafana.<PUBLIC_IP>.sslip.io` (view without login)
+- **Live dashboard:** read-only public link printed by `deploy/setup-vm.sh` (no login needed)
 - **Report:** [`reports/report.md`](reports/report.md)
 
 ## Folder layout

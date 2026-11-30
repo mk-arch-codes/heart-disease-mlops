@@ -16,11 +16,8 @@ prometheus:
       requests: {cpu: 100m, memory: 400Mi}
 
 grafana:
-  # Reviewers can look without logging in; only admin can change things.
-  grafana.ini:
-    auth.anonymous:
-      enabled: true
-      org_role: Viewer
+  # No anonymous access. Reviewers get a read-only public link to the one dashboard
+  # (created by setup-vm.sh), which runs only that dashboard's own queries.
   ingress:
     enabled: true
     # host is set at install time: --set 'grafana.ingress.hosts[0]=grafana.<ip>.sslip.io'
